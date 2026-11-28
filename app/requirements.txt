@@ -1,0 +1,4 @@
+databricks-sdk==0.157.0
+databricks-openai==0.18.0
+openai==2.54.0
+mlflow-skinny[databricks]==3.17.2

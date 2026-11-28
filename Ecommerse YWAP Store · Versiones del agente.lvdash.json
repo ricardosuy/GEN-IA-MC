@@ -1,0 +1,254 @@
+{
+  "datasets": [
+    {
+      "name": "ds_metricas",
+      "displayName": "Métricas por versión",
+      "queryLines": [
+        "SELECT version, metrica, valor FROM (SELECT t.* FROM eval_historial t JOIN (SELECT version, MAX(fecha) AS fecha FROM eval_historial GROUP BY version) u USING (version, fecha))"
+      ],
+      "catalog": "workspace",
+      "schema": "proyecto_ecommerce"
+    },
+    {
+      "name": "ds_casos",
+      "displayName": "Casos por versión",
+      "queryLines": [
+        "SELECT version, categoria, juez, aprobado FROM (SELECT t.* FROM eval_casos t JOIN (SELECT version, MAX(fecha) AS fecha FROM eval_casos GROUP BY version) u USING (version, fecha))"
+      ],
+      "catalog": "workspace",
+      "schema": "proyecto_ecommerce"
+    }
+  ],
+  "pages": [
+    {
+      "name": "versiones",
+      "displayName": "Versiones del agente",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Ecommerse YWAP Store · calidad del agente por versión\n",
+                "\n",
+                "Mismo examen, mismos jueces: cada versión cambia una sola cosa. v1 UC + RAG · v2 + Genie · v3 + reglas en el prompt."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "jueces",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_metricas",
+                  "fields": [
+                    {
+                      "name": "metrica",
+                      "expression": "`metrica`"
+                    },
+                    {
+                      "name": "version",
+                      "expression": "`version`"
+                    },
+                    {
+                      "name": "avg(valor)",
+                      "expression": "AVG(`valor`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {
+                "layout": "group"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "metrica",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Juez"
+                },
+                "y": {
+                  "fieldName": "avg(valor)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Aprobado (0–1)"
+                },
+                "color": {
+                  "fieldName": "version",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Versión"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cada juez, por versión"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "categorias",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_casos",
+                  "fields": [
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "version",
+                      "expression": "`version`"
+                    },
+                    {
+                      "name": "avg(aprobado)",
+                      "expression": "AVG(`aprobado`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {
+                "layout": "group"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "categoria",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Categoría"
+                },
+                "y": {
+                  "fieldName": "avg(aprobado)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Aprobado (0–1)"
+                },
+                "color": {
+                  "fieldName": "version",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Versión"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Aprobado por categoría (todos los jueces)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "jueces_casos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_casos",
+                  "fields": [
+                    {
+                      "name": "juez",
+                      "expression": "`juez`"
+                    },
+                    {
+                      "name": "version",
+                      "expression": "`version`"
+                    },
+                    {
+                      "name": "avg(aprobado)",
+                      "expression": "AVG(`aprobado`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {
+                "layout": "group"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "juez",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Juez"
+                },
+                "y": {
+                  "fieldName": "avg(aprobado)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Aprobado (0–1)"
+                },
+                "color": {
+                  "fieldName": "version",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Versión"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Aprobado por juez (casos)"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecommerse YWAP Store · Atención al cliente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --plano: #3A1F4F;        /* morado de la tienda: estructura */
+    --acero: #8A3FB8;        /* acciones y enlaces */
+    --hormigon: #F6F3F8;     /* fondo */
+    --losa: #FFFFFF;         /* superficies */
+    --junta: #E2DAE8;        /* bordes */
+    --texto: #23182C;
+    --tenue: #6B5F75;
+    --casco: #F2B33D;        /* punto de un paso en curso */
+    --bien: #2E8B62;
+    --boton: #3A1F4F;
+    --burbuja: #3A1F4F;
+    --boton-texto: #FFFFFF;
+    --radio: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --hormigon: #1A1220; --losa: #251A2E; --junta: #3A2C46; --texto: #EFE8F4; --tenue: #A99BB5;
+            --plano: #120B17; --acero: #C79BEA; --boton: #C79BEA; --boton-texto: #120B17; --burbuja: #4A2A63; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-size: 16px; line-height: 1.5;
+         color: var(--texto); background: var(--hormigon); display: grid; grid-template-columns: 272px 1fr; }
+  h1, h2, h3, .marca { font-family: "Archivo", system-ui, sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--acero); outline-offset: 2px; }
+
+  /* ---------- barra lateral ---------- */
+  aside { background: var(--plano); color: #E6ECF4; display: flex; flex-direction: column; padding: 22px 16px; gap: 18px; }
+  .marca { font-weight: 800; font-size: 22px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  .marca svg { flex: none; }
+  .marca small { display: block; font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 400; font-size: 13px; color: #C9B8D6; letter-spacing: 0; }
+  .nueva { background: transparent; color: #fff; border: 1px solid #6A4A84; border-radius: 10px; padding: 10px 12px; text-align: left; }
+  .nueva:hover { background: #4E2C68; }
+  .historial { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; flex: 1; }
+  .historial button { width: 100%; text-align: left; background: none; border: 0; color: #DCCDE6; padding: 8px 10px; border-radius: 8px;
+                      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .historial button[aria-current="true"], .historial button:hover { background: #4E2C68; color: #fff; }
+  .perfil { border-top: 1px solid #553B6B; padding-top: 14px; font-size: 14px; color: #C9B8D6; }
+  .perfil strong { display: block; color: #fff; font-weight: 700; }
+
+  /* ---------- conversación ---------- */
+  main { display: grid; grid-template-rows: 1fr auto; min-height: 0; }
+  #conversacion { overflow-y: auto; padding: 32px max(24px, calc((100% - 760px) / 2)); display: flex; flex-direction: column; gap: 22px; }
+  .vacio { margin: auto 0; }
+  .vacio h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .vacio p { color: var(--tenue); margin: 0 0 24px; max-width: 60ch; }
+  .sugerencias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sugerencias button { text-align: left; background: var(--losa); border: 1px solid var(--junta); border-radius: var(--radio);
+                        padding: 14px 16px; color: var(--texto); }
+  .sugerencias button:hover { border-color: var(--acero); }
+  .sugerencias span { display: block; font-size: 13px; color: var(--tenue); margin-top: 4px; }
+
+  .turno-usuario { align-self: flex-end; max-width: 75%; background: var(--burbuja); color: #fff; padding: 10px 16px;
+                   border-radius: 18px 18px 4px 18px; }
+  .turno-agente { max-width: 92%; }
+  .pasos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .paso { font-size: 13px; color: var(--tenue); border: 1px solid var(--junta); border-radius: 999px; padding: 3px 10px 3px 8px;
+          display: inline-flex; align-items: center; gap: 6px; background: var(--losa); }
+  .paso::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--casco); }
+  .paso.listo::before { background: var(--bien); }
+  .respuesta { white-space: pre-wrap; }
+  .fuentes { margin-top: 8px; font-size: 13px; color: var(--tenue); }
+  details.datos { margin-top: 10px; background: var(--losa); border: 1px solid var(--junta); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+  details.datos summary { cursor: pointer; color: var(--acero); }
+  details.datos pre { overflow-x: auto; font-size: 12.5px; background: var(--hormigon); padding: 10px; border-radius: 8px; }
+  table { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--junta); padding: 4px 12px 4px 0; text-align: left; }
+  .opinion { margin-top: 8px; display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--tenue); }
+  .opinion button { background: none; border: 1px solid var(--junta); border-radius: 8px; padding: 2px 8px; color: var(--tenue); }
+  .opinion button[aria-pressed="true"] { border-color: var(--acero); color: var(--acero); }
+  .escribiendo { color: var(--tenue); font-style: italic; }
+
+  /* ---------- caja de texto ---------- */
+  form { padding: 14px max(24px, calc((100% - 760px) / 2)) 22px; }
+  .caja { display: flex; gap: 10px; background: var(--losa); border: 1px solid var(--junta); border-radius: 16px; padding: 8px 8px 8px 16px; }
+  .caja:focus-within { border-color: var(--acero); }
+  textarea { flex: 1; border: 0; resize: none; background: none; color: var(--texto); font: inherit; padding: 8px 0; max-height: 160px; }
+  textarea:focus { outline: none; }
+  .enviar { background: var(--boton); color: var(--boton-texto); border: 0; border-radius: 12px; padding: 0 18px; font-weight: 700; }
+  .enviar:disabled { opacity: .5; cursor: default; }
+  .nota { font-size: 12.5px; color: var(--tenue); margin: 8px 4px 0; }
+
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; }
+    aside { display: none; }
+    .turno-usuario { max-width: 90%; }
+    .sugerencias { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="marca">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M7 12h20l-2 17H9z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 12V9a5 5 0 0 1 10 0v3" fill="none" stroke="#F2B33D" stroke-width="2.5"/></svg>
+    <div>YWAP Store<small>Atención al cliente</small></div>
+  </div>
+  <button class="nueva" id="nueva">Nueva conversación</button>
+  <ul class="historial" id="historial" aria-label="Conversaciones anteriores"></ul>
+  <div class="perfil" id="perfil">Conectando…</div>
+</aside>
+
+<main>
+  <section id="conversacion" aria-live="polite"></section>
+  <form id="formulario">
+    <div class="caja">
+      <textarea id="entrada" rows="1" placeholder="Pregunta por tus pedidos, tus entregas o las políticas de la tienda" aria-label="Mensaje"></textarea>
+      <button class="enviar" id="enviar" type="submit">Enviar</button>
+    </div>
+    <p class="nota">Las respuestas usan los pedidos de tu cuenta y las políticas oficiales de la tienda. Solo ves la información de tu cuenta.</p>
+  </form>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const conversacion = $("#conversacion"), entrada = $("#entrada"), enviar = $("#enviar");
+const GUARDADO = "ywap-store-conversaciones";
+let hilos = JSON.parse(localStorage.getItem(GUARDADO) || "[]");
+let actual = null, ocupado = false;
+
+const SUGERENCIAS = [
+  ["¿Cuáles son mis últimos pedidos?", "Tus pedidos"],
+  ["¿Cuándo me llega mi último pedido y por qué ese plazo?", "Tu pedido y la Política de Envíos"],
+  ["¿Cuál es el producto más vendido de la tienda?", "Ventas de la tienda con Genie"],
+  ["¿Cómo devuelvo un producto?", "Políticas de la tienda"],
+];
+
+function guardar() { localStorage.setItem(GUARDADO, JSON.stringify(hilos.slice(0, 30))); pintarHistorial(); }
+
+function pintarHistorial() {
+  const ul = $("#historial"); ul.innerHTML = "";
+  for (const h of hilos) {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.textContent = h.titulo; b.setAttribute("aria-current", h.id === actual?.id);
+    b.onclick = () => abrir(h.id); li.append(b); ul.append(li);
+  }
+}
+
+function vacio() {
+  conversacion.innerHTML = "";
+  const div = document.createElement("div"); div.className = "vacio";
+  div.innerHTML = `<h1>¿En qué te ayudo hoy?</h1><p>Consulta tus pedidos, cuándo te llegan y tus reseñas, o pregunta por envíos, pagos y devoluciones. Solo verás la información de tu cuenta.</p>`;
+  const grid = document.createElement("div"); grid.className = "sugerencias";
+  for (const [texto, tipo] of SUGERENCIAS) {
+    const b = document.createElement("button"); b.innerHTML = `${texto}<span>${tipo}</span>`;
+    b.onclick = () => preguntar(texto); grid.append(b);
+  }
+  div.append(grid); conversacion.append(div);
+}
+
+function nueva() { actual = null; vacio(); pintarHistorial(); entrada.focus(); }
+
+function abrir(id) {
+  actual = hilos.find((h) => h.id === id); conversacion.innerHTML = "";
+  for (const t of actual.turnos) t.rol === "usuario" ? burbujaUsuario(t.texto) : burbujaGuardada(t);
+  pintarHistorial();
+}
+
+function burbujaUsuario(texto) {
+  const d = document.createElement("div"); d.className = "turno-usuario"; d.textContent = texto; conversacion.append(d);
+}
+
+function burbujaGuardada(t) {
+  const d = document.createElement("div"); d.className = "turno-agente";
+  d.innerHTML = `<div class="respuesta"></div>`; d.querySelector(".respuesta").textContent = t.texto; conversacion.append(d);
+}
+
+function bajar() { conversacion.scrollTop = conversacion.scrollHeight; }
+
+async function preguntar(texto) {
+  if (ocupado || !texto.trim()) return;
+  if (!actual) {
+    actual = { id: crypto.randomUUID(), titulo: texto.slice(0, 48), turnos: [] };
+    hilos.unshift(actual); conversacion.innerHTML = "";
+  }
+  ocupado = true; enviar.disabled = true; entrada.value = "";
+  burbujaUsuario(texto); actual.turnos.push({ rol: "usuario", texto });
+
+  const bloque = document.createElement("div"); bloque.className = "turno-agente";
+  bloque.innerHTML = `<div class="pasos"></div><div class="respuesta escribiendo">Pensando…</div>`;
+  conversacion.append(bloque); bajar();
+  const pasos = bloque.querySelector(".pasos"), respuesta = bloque.querySelector(".respuesta");
+  let traceId = null, textoFinal = "";
+
+  const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+                                       body: JSON.stringify({ texto, thread_id: actual.id }) });
+  const lector = r.body.getReader(), dec = new TextDecoder(); let buffer = "";
+  while (true) {
+    const { value, done } = await lector.read(); if (done) break;
+    buffer += dec.decode(value, { stream: true });
+    const partes = buffer.split("\n\n"); buffer = partes.pop();
+    for (const p of partes) {
+      if (!p.startsWith("data: ")) continue;
+      const e = JSON.parse(p.slice(6));
+      if (e.tipo === "tool") {
+        const s = document.createElement("span"); s.className = "paso"; s.dataset.id = e.id; s.textContent = e.etiqueta; pasos.append(s);
+      } else if (e.tipo === "resultado") {
+        pasos.querySelector(`[data-id="${e.id}"]`)?.classList.add("listo");
+        if (e.detalle?.fuentes?.length) {
+          const f = document.createElement("div"); f.className = "fuentes"; f.textContent = "Fuentes: " + e.detalle.fuentes.join("; ");
+          bloque.append(f);
+        }
+        if (e.detalle?.sql) bloque.append(datosGenie(e.detalle));
+      } else if (e.tipo === "mensaje") {
+        textoFinal = e.texto; respuesta.classList.remove("escribiendo"); respuesta.textContent = e.texto;
+      } else if (e.tipo === "traza") {
+        traceId = e.trace_id;
+      } else if (e.tipo === "error") {
+        respuesta.classList.remove("escribiendo"); respuesta.textContent = e.texto;
+      }
+      bajar();
+    }
+  }
+  if (respuesta.classList.contains("escribiendo")) respuesta.textContent = "";
+  if (traceId) bloque.append(opinion(traceId));
+  actual.turnos.push({ rol: "agente", texto: textoFinal }); guardar();
+  ocupado = false; enviar.disabled = false; entrada.focus();
+}
+
+function datosGenie(d) {
+  const det = document.createElement("details"); det.className = "datos";
+  const filas = d.filas.map((f) => `<tr>${f.map((v) => `<td>${v ?? ""}</td>`).join("")}</tr>`).join("");
+  det.innerHTML = `<summary>Ver los datos de ventas que usó Genie</summary>
+    <table><thead><tr>${d.columnas.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${filas}</tbody></table>
+    <pre></pre>`;
+  det.querySelector("pre").textContent = d.sql;
+  return det;
+}
+
+function opinion(traceId) {
+  const d = document.createElement("div"); d.className = "opinion";
+  d.innerHTML = `¿Te sirvió? <button aria-pressed="false">Sí</button><button aria-pressed="false">No</button>`;
+  const [si, no] = d.querySelectorAll("button");
+  const enviarOpinion = async (util, b) => {
+    si.setAttribute("aria-pressed", util); no.setAttribute("aria-pressed", !util);
+    await fetch("/api/opinion", { method: "POST", headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ trace_id: traceId, util }) });
+    b.textContent = util ? "Sí ✓" : "No ✓";
+  };
+  si.onclick = () => enviarOpinion(true, si); no.onclick = () => enviarOpinion(false, no);
+  return d;
+}
+
+$("#formulario").onsubmit = (ev) => { ev.preventDefault(); preguntar(entrada.value); };
+entrada.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); preguntar(entrada.value); } });
+$("#nueva").onclick = nueva;
+
+fetch("/api/yo").then((r) => r.json()).then((u) => {
+  $("#perfil").innerHTML = `<strong></strong>Sesión iniciada`; $("#perfil strong").textContent = u.email || "Invitado";
+});
+nueva();
+</script>
+</body>
+</html>
